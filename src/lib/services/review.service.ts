@@ -104,7 +104,14 @@ export async function getReviewsByProductId(
     return [];
   }
 
-  await connectDB();
+  try {
+    await connectDB();
+  } catch (err) {
+    if (process.env.NEXT_PHASE === "phase-production-build") {
+      return [];
+    }
+    throw err;
+  }
   let resolvedId = productIdOrSlug;
   if (!mongoose.Types.ObjectId.isValid(productIdOrSlug)) {
     const prod = await resolveProductDoc(productIdOrSlug);
